@@ -132,12 +132,12 @@ public class HanksCalculator : HoloScript
             new MethodInfo
             {
                 DisplayName = "Add",
-                QualifiedName = "hankhill.calculator.add"
+                QualifiedName = "hankhill.calculator+add"
             },
             new MethodInfo
             [
                 DisplayName = "Subtract",
-                QualifiedName = "hankhill.calculator.subtract"
+                QualifiedName = "hankhill.calculator+subtract"
             ]
         ],
         Headless = true
