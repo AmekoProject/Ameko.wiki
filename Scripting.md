@@ -398,6 +398,164 @@ using Holo;
 public class MyCoolScript : HoloScript
 ```
 
+## GUIs
+
+Eventually, you're going to want to display some stuff to the user. Maybe have some buttons or a MessageBox or whatnot. Because scripts are hosted by Ameko (rather than Holo), you get full access to Avalonia! 
+
+There's a lot of great examples of using Avalonia without AXAML [on Stevens Miller's examples repo](https://github.com/stevensrmiller/AvaloniaWithoutXAML/), but we'll take a quick look at a couple simple ones here.
+
+### The button window
+
+I'm going to stop showing the full source here, instead showing just the important parts.
+
+```csharp
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+
+// Inside your script class
+public override async Task<ExecutionResult> ExecuteAsync()
+{
+    var count = 0;
+
+    var win = new Window
+    {
+        Title = "Button Window",
+        Width = 256,
+        Height = 256,
+        WindowStartupLocation = WindowStartupLocation.CenterScreen,
+    };
+
+    var label = new Label { Content = "Click the button to begin", };
+
+    var button = new Button
+    {
+        Content = "Click me!",
+        FontSize = 24,
+        HorizontalAlignment = HorizontalAlignment.Center,
+    };
+
+    button.Click += (_, _) =>
+    {
+        count++;
+        label.Content = $"Button clicks so far: {count}";
+    };
+
+    var stack = new StackPanel();
+    stack.Children.Add(label);
+    stack.Children.Add(button);
+
+    win.Content = stack;
+
+    win.Show();
+
+    return ExecutionResult.Success;
+}
+```
+
+### Piecing it all together
+
+The imports should be rather self-explanatory.
+
+First, we initialize a new Avalonia window, label, and button with the given parameters. Then, we add a callback to the button's `Click` event:
+
+```csharp
+button.Click += (_, _) =>
+{
+    count++;
+    label.Content = $"Button clicks so far: {count}";
+};
+```
+
+This is an anonymous callback function. If we were doing something more complex, we might want to split it out into a full standalone function:
+
+```csharp
+button.Click += ClickCallback;
+
+// Elsewhere
+private void ClickCallback(object? sender, RoutedEventArgs e) { ... }
+```
+
+Of course, if you do that, you'll need to make `count` a global variable not scoped to the execution. So there's benefits and tradeoffs.
+
+```csharp
+var stack = new StackPanel();
+stack.Children.Add(label);
+stack.Children.Add(button);
+win.Content = stack;
+```
+
+Here we create a [StackPanel](https://docs.avaloniaui.net/docs/reference/controls/stackpanel), add the label and button to it, and make the panel the window's content. Windows can only have 1 child, so we need a multi-child capable panel, like the StackPanel, to contain our things.
+
+```csharp
+win.Show();
+```
+
+Finally, we show the window. In real scripts, you'd probably want to use `ShowDialog(TopLevel)`, which takes in a reference to the main window. I plan on providing a service that provides the TopLevel to you.
+
+You'll likely want to take a look at the [Controls Reference](https://docs.avaloniaui.net/docs/reference/controls/) to see exactly what you can put in your windows.
+
+### Message Box
+
+Now, let's show a MessageBox to the user!
+
+```csharp
+using MsBox.Avalonia;
+using MsBox.Avalonia.Enums;
+
+// In ExecuteAsync
+var userInput = string.Empty;
+
+var inputBox = new TextBox { Watermark = "Input some text here!" };
+
+button.Click += async (_, _) =>
+{
+    userInput = inputBox.Text;
+    var box = MessageBoxManager.GetMessageBoxStandard("Box Title", userInput, ButtonEnum.Ok);
+    _ = await box.ShowWindowDialogAsync(win);
+};
+```
+
+#### Piecing it all together
+
+We've replaced the label with a TextBox! Then, when we click the button, we save the text from the TextBox and use it to build a MessageBox. Note that the callback is now `async`.
+
+In this example, we're throwing away the MessageBox's result:
+
+```csharp
+_ = await box.ShowWindowDialogAsync(win);
+```
+
+If we wre using multiple buttons, say `ButtonEnum.OkCancel` or `ButtonEnum.YesNo`, we would want to get that result and act upon it:
+
+```csharp
+var result = await box.ShowWindowDialogAsync(win);
+
+switch (result) { ... }
+```
+
+Or something along those lines.
+
+You can also create InputBoxes:
+
+```csharp
+var box = MessageBoxManager.GetMessageBoxStandard(
+    new MessageBoxStandardParams
+    {
+        ...
+        InputParams = new InputParams
+        {
+            DefaultValue = "Default Value",
+            Label = "Input a value:",
+        },
+    }
+);
+// After showing the box
+var userInput = box.InputValue;
+```
+
+For more information about MessageBoxes, check out the [MessageBox.Avalonia documentation](https://github.com/AvaloniaCommunity/MessageBox.Avalonia).
+
 ## To Be Continued...
 
 That's all I have for now! Come back later and there might be new goodies to read about! Or maybe the whole page will be different - anything's possible!
