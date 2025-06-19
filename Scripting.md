@@ -365,6 +365,39 @@ currentWorkspace.Commit(listOfChangedEvents, CommitType.EventText);
 
 And of course, if we were doing something else, we'd pick the appropriate `CommitType` - maybe `EventTime` or `EventAdd`.
 
+## Using libraries
+
+Using libraries is relatively straightforward. There's two library sources, and they're imported in similar ways:
+
+### Dependency Control Libraries
+
+Libraries can be imported from Dependency Control using the `//css_include` directive, which takes in the filename of the library you want to import. The directive should be placed before your script's class begins. For example, here we import a library with the qualified name `mario.shapes`. Dependency Control libraries are saved to the path `qualifiedName.lib.cs`, so we will specify `mario.shapes.lib.cs`.
+
+```csharp
+using Holo;
+
+//css_include mario.shapes.lib.cs
+
+public class MyCoolScript : HoloScript
+```
+
+When publishing scripts that use Dependency Control libraries, remember to list your dependencies!
+
+### NuGet Libraries
+
+Another option for library imports is [NuGet](https://www.nuget.org/), C#'s package manager. You can import any library that's on NuGet using the `//css_nuget directive, just like the `//css_include` directive for Dependency Control scripts. Note that `//css_nuget` uses dotnet.exe to download the packages, which I *believe* should be installed by default with the runtime needed to run Ameko in the first place?
+
+In either case, you can also publish libraries to NuGet if it needs to work cross-script for some reason. (DepCtrl libraries have per-script instances.)
+
+```csharp
+using Holo;
+
+// Specifying a version is optional
+//css_nuget -ver:2.1.0 OpenAI
+
+public class MyCoolScript : HoloScript
+```
+
 ## To Be Continued...
 
 That's all I have for now! Come back later and there might be new goodies to read about! Or maybe the whole page will be different - anything's possible!
