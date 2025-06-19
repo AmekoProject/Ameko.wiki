@@ -385,7 +385,7 @@ When publishing scripts that use Dependency Control libraries, remember to list 
 
 ### NuGet Libraries
 
-Another option for library imports is [NuGet](https://www.nuget.org/), C#'s package manager. You can import any library that's on NuGet using the `//css_nuget directive, just like the `//css_include` directive for Dependency Control scripts. Note that `//css_nuget` uses dotnet.exe to download the packages, which I *believe* should be installed by default with the runtime needed to run Ameko in the first place?
+Another option for library imports is [NuGet](https://www.nuget.org/), C#'s package manager. You can import any library that's on NuGet using the `//css_nuget` directive, just like the `//css_include` directive for Dependency Control scripts. Note that `//css_nuget` uses dotnet.exe to download the packages, which I *believe* should be installed by default with the runtime needed to run Ameko in the first place?
 
 In either case, you can also publish libraries to NuGet if it needs to work cross-script for some reason. (DepCtrl libraries have per-script instances.)
 
