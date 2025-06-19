@@ -1,4 +1,4 @@
-You can use scripts and libraries to enhance your Ameko experience. This page will cover the basics of writing your own scripts and libraries for Ameko's Dependency Control system.
+You can use scripts and libraries to enhance your Ameko experience. This page will cover the basics of writing your own scripts and libraries for Ameko's Package Manager system.
 
 Scripts are written in standard C#. There are currently no plans to support other languages, but as with everything, that is subject to change.
 
@@ -23,7 +23,7 @@ class ModuleInfo
 }
 ```
 
-- **Display Name** is the name users of the script will see in Dependency Control and in the scripts menu.
+- **Display Name** is the name users of the script will see in the Package Manager and in the scripts menu.
 - **Qualified Name** is a unique namespaced identifier for the script. The most common format is `authorName.scriptName`, but this is by no means required.
 - **Exports** describes the script's exported methods. We'll take a closer look at this later.
 - **LogDisplay** tells Ameko under which circumstances to display the script log window. By default, it's set to `LogDisplay.OnError`, but there's also options for `Ephemeral` and `Forced`.
@@ -369,9 +369,9 @@ And of course, if we were doing something else, we'd pick the appropriate `Commi
 
 Using libraries is relatively straightforward. There's two library sources, and they're imported in similar ways:
 
-### Dependency Control Libraries
+### Package Manager Libraries
 
-Libraries can be imported from Dependency Control using the `//css_include` directive, which takes in the filename of the library you want to import. The directive should be placed before your script's class begins. For example, here we import a library with the qualified name `mario.shapes`. Dependency Control libraries are saved to the path `qualifiedName.lib.cs`, so we will specify `mario.shapes.lib.cs`.
+Libraries can be imported from the Package Manager using the `//css_include` directive, which takes in the filename of the library you want to import. The directive should be placed before your script's class begins. For example, here we import a library with the qualified name `mario.shapes`. Package Manager libraries are saved to the path `qualifiedName.lib.cs`, so we will specify `mario.shapes.lib.cs`.
 
 ```csharp
 using Holo;
@@ -381,13 +381,13 @@ using Holo;
 public class MyCoolScript : HoloScript
 ```
 
-When publishing scripts that use Dependency Control libraries, remember to list your dependencies!
+When publishing scripts that use Package Manager libraries, remember to list your dependencies!
 
 ### NuGet Libraries
 
-Another option for library imports is [NuGet](https://www.nuget.org/), C#'s package manager. You can import any library that's on NuGet using the `//css_nuget` directive, just like the `//css_include` directive for Dependency Control scripts. Note that `//css_nuget` uses dotnet.exe to download the packages, which I *believe* should be installed by default with the runtime needed to run Ameko in the first place?
+Another option for library imports is [NuGet](https://www.nuget.org/), C#'s package manager. You can import any library that's on NuGet using the `//css_nuget` directive, just like the `//css_include` directive for Package Manager scripts. Note that `//css_nuget` uses dotnet.exe to download the packages, which I *believe* should be installed by default with the runtime needed to run Ameko in the first place?
 
-In either case, you can also publish libraries to NuGet if it needs to work cross-script for some reason. (DepCtrl libraries have per-script instances.)
+In either case, you can also publish libraries to NuGet if it needs to work cross-script for some reason. (PkgMan libraries have per-script instances.)
 
 ```csharp
 using Holo;
