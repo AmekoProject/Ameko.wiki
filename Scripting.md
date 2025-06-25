@@ -1,6 +1,6 @@
 You can use scripts and libraries to enhance your Ameko experience. This page will cover the basics of writing your own scripts and libraries for Ameko's Package Manager system.
 
-Scripts are written in standard C#. There are currently no plans to support other languages, but as with everything, that is subject to change.
+Scripts are written in standard C#. There are also [Scriptlets](https://github.com/9vult/Ameko/wiki/Scriptlets), which are much more constrained, but may be suitable for simple automations.
 
 
 ##  What's in a script?
