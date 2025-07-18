@@ -112,7 +112,7 @@ class MethodInfo
 ```
 
 - **Display Name** is again, the display name of the method - "Add", for example.
-- **Qualified Name** is a unique identifier for the method. Unlike the script's, however, the method qualified name has a strict naming convention: `scriptQualifiedName+methodName`. If your script is `hankhill.calculator` and your method is `divide`, the qualified name needs to be `hankhill.calculator+divide`.
+- **Qualified Name** is a unique identifier for the method.
 - **Submenu** allows you to put the method in a submenu.
 
 Now, let's make a calculator that can calculate whatever you want, as long as it's adding and subtracting the numbers `5` and `10`.
@@ -132,12 +132,12 @@ public class HanksCalculator : HoloScript
             new MethodInfo
             {
                 DisplayName = "Add",
-                QualifiedName = "hankhill.calculator+add"
+                QualifiedName = "add"
             },
             new MethodInfo
             [
                 DisplayName = "Subtract",
-                QualifiedName = "hankhill.calculator+subtract"
+                QualifiedName = "subtract"
             ]
         ],
         Headless = true
@@ -189,7 +189,7 @@ Now, onto the main event:
 public override async Task<ExecutionResult> ExecuteAsync(string methodName)
 ```
 
-This is the entry point for methods. Ameko will call this method with the provided function name - for `hankhill.calculator+add`, it'll give you `add`.
+This is the entry point for methods. Ameko will call this method with the provided function name.
 
 What you do with this info is up to you. A common paradigm is to use a `switch` block, as seen in the example:
 
