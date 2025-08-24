@@ -234,8 +234,7 @@ The `ScriptServiceLocator` is what Ameko uses to expose internal functionality t
 If we need the `SolutionProvider`, we just need to ask for it:
 
 ```csharp
-// The Locator and Solution Provider are in these imports:
-using Ameko.Services;
+// The Locator and Solution Provider are in this imports:
 using Holo.Providers;
 
 var solutionProvider = ScriptServiceLocator.Get<ISolutionProvider>();
@@ -251,7 +250,6 @@ Finally, a script that does something! This script will naïvely make the the te
 
 ```csharp
 using System.Threading.Tasks;
-using Ameko.Services;
 using Holo.Providers;
 using Holo.Scripting;
 using Holo.Scripting.Models;
