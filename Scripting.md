@@ -339,7 +339,7 @@ And that's it! That event's text is now uppercase. Unfortunately for the user, h
 
 ## Commiting your changes
 
-Ameko is constantly commiting changes made by the user to history. This is why you're able to undo and redo things. However, Ameko has no way to commit changes made by scripts automatically - you must do it yourself. Fortunately, there's not that much you need to do!
+Ameko is constantly committing changes made by the user to history. This is why you're able to undo and redo things. However, Ameko has no way to commit changes made by scripts automatically - you must do it yourself. Fortunately, there's not that much you need to do!
 
 Let's consider the previous example:
 
@@ -349,19 +349,29 @@ activeEvent.Text = activeEvent.Text.ToUpper();
 
 Here, we set the text property of the currently-selected line to be UPPERCASE.
 
-Now we want to tell Ameko we made a change. That's the job of the Workspace. We edited the text of the active event, so that's exactly what we commit:
+Because we're modifying an existing line, we want to tell Ameko to track the event we're modifying:
 
 ```csharp
-currentWorkspace.Commit(activeEvent, CommitType.EventText);
+currentWorkspace.Document.HistoryManager.BeginTransaction(activeEvent);
 ```
 
-Easy peasy. If we were editing *multiple* events, we'd pass the list in:
+Once we've made the change, we need to commit it to history. We edited the text of the active event, so that's exactly what we commit:
 
 ```csharp
-currentWorkspace.Commit(listOfChangedEvents, CommitType.EventText);
+currentWorkspace.Commit(activeEvent, ChangeType.Modify);
 ```
 
-And of course, if we were doing something else, we'd pick the appropriate `CommitType` - maybe `EventTime` or `EventAdd`.
+Easy peasy. If we were editing *multiple* events, we'd pass a list in:
+
+```csharp
+currentWorkspace.Document.HistoryManager.BeginTransaction(listOfEventsToChange);
+// Do change
+currentWorkspace.Commit(listOfChangedEvents, ChangeType.Modify);
+```
+
+And of course, if we were doing something else, we'd pick the appropriate `ChangeType` - like `Add` or `Remove`.
+
+Note that if you're only adding/removing events, you don't need to begin a transaction - that's only needed if you're modifying events' text.
 
 ## Using libraries
 
