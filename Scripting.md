@@ -229,18 +229,18 @@ It's time to get to the things you actually want to do! Let's make a script that
 
 ### The ScriptServiceLocator
 
-The `ScriptServiceLocator` is what Ameko uses to expose internal functionality to scripts. For example, to get the currently-open `Workspace` (which contains the ASS Document), you need access to the open `Solution`, which is provided by the `SolutionProvider`. Sounds complicated, right? Fortunately, while there is a bit of boilerplate involved, the actual process is quite simple!
+The `ScriptServiceLocator` is what Ameko uses to expose internal functionality to scripts. For example, to get the currently-open `Workspace` (which contains the ASS Document), you need access to the open `Project`, which is provided by the `ProjectProvider`. Sounds complicated, right? Fortunately, while there is a bit of boilerplate involved, the actual process is quite simple!
 
-If we need the `SolutionProvider`, we just need to ask for it:
+If we need the `ProjectProvider`, we just need to ask for it:
 
 ```csharp
-// The Locator and Solution Provider are in this imports:
+// The Locator and Project Provider are in this imports:
 using Holo.Providers;
 
-var solutionProvider = ScriptServiceLocator.Get<ISolutionProvider>();
+var projectProvider = ScriptServiceLocator.Get<IProjectProvider>();
 ```
 
-And that's it! You now have access to the `SolutionProvider`. You may be wondering why we asked for an `ISolutionProvider`, and that's because Ameko uses Dependency Injection under the hood. The only part relevant to scripting is that you'll need to request an interface, hence the `I`.
+And that's it! You now have access to the `ProjectProvider`. You may be wondering why we asked for an `IProjectProvider`, and that's because Ameko uses Dependency Injection under the hood. The only part relevant to scripting is that you'll need to request an interface, hence the `I`.
 
 The `ScriptServiceLocator` is accessible from anywhere, but it's probably best to isolate its use it to your script's constructor (mostly for readability's sake). For everyone's sanity, *never* use the `ScriptServiceLocator` in a loop.
 
@@ -262,16 +262,16 @@ public class UppercaseMachine : HoloScript
         QualifiedName = "example.uppercaseMachine"
     };
 
-    private readonly ISolutionProvider _slnProvider;
+    private readonly IProjectProvider _prjProvider;
 
     public UppercaseMachine() : base(_info)
     {
-        _slnProvider = ScriptServiceLocator.Get<ISolutionProvider>();
+        _prjProvider = ScriptServiceLocator.Get<IProjectProvider>();
     }
 
     public override async Task<ExecutionResult> ExecuteAsync()
     {
-        var currentWorkspace = _slnProvider.Current.WorkingSpace;
+        var currentWorkspace = _prjProvider.Current.WorkingSpace;
         var activeEvent = currentWorkspace?.SelectionManager.ActiveEvent;
 
         if (activeEvent is null)
@@ -292,22 +292,22 @@ public class UppercaseMachine : HoloScript
 Starting from the top, remember your imports!
 
 ```csharp
-private readonly ISolutionProvider _slnProvider;
+private readonly IProjectProvider _prjProvider;
 ```
 
-This creates a variable for our Solution Provider that we can use elsewhere in our script. We'll need to initialize it in our constructor:
+This creates a variable for our Project Provider that we can use elsewhere in our script. We'll need to initialize it in our constructor:
 
 ```csharp
 public UppercaseMachine() : base(_info)
 {
-    _slnProvider = ScriptServiceLocator.Get<ISolutionProvider>();
+    _prjProvider = ScriptServiceLocator.Get<IProjectProvider>();
 }
 ```
 
 Here we initialize that variable. If we needed access to more services, we'd do that here.
 
 ```csharp
-var currentWorkspace = _slnProvider.Current.WorkingSpace;
+var currentWorkspace = _prjProvider.Current.WorkingSpace;
 ```
 
 First step in getting access to the selected ("active") event: Getting the current workspace, or WorkingSpace. The WorkingSpace can be null (if there's no file open), which is why the next line has a question mark - the "[conditional access operator](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/member-access-operators#null-conditional-operators--and-)".
