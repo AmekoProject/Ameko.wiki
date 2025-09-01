@@ -19,10 +19,10 @@ const scriptInfo = {
 And second, there's the entry point:
 
 ```js
-function execute(sln) { }
+function execute(prj) { }
 ```
 
-Ameko will call the `execute` function when your script is invoked, passing in the current Solution as a parameter. The `execute` function can return a boolean. Returning `false` will result in a failing ExecutionResult.
+Ameko will call the `execute` function when your script is invoked, passing in the current Project as a parameter. The `execute` function can return a boolean. Returning `false` will result in a failing ExecutionResult.
 
 ## Hello, World!
 
@@ -34,7 +34,7 @@ const scriptInfo = {
   qualifiedName: "example.helloWorld",
 };
 
-function execute(sln) {
+function execute(prj) {
   logger.Info("Hello, World!");
   return true;
 }
