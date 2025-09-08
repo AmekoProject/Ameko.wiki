@@ -508,8 +508,11 @@ You'll likely want to take a look at the [Controls Reference](https://docs.avalo
 Now, let's show a MessageBox to the user!
 
 ```csharp
-using MsBox.Avalonia;
-using MsBox.Avalonia.Enums;
+using Holo.Models;
+using Holo.Providers;
+// using Material.Icons; // ← If you need a non-Info box
+
+private readonly IMessageBoxService _msgBoxSvc = ScriptServiceLocator.Get<IMessageBoxService>();
 
 // In ExecuteAsync
 var userInput = string.Empty;
@@ -519,8 +522,7 @@ var inputBox = new TextBox { Watermark = "Input some text here!" };
 button.Click += async (_, _) =>
 {
     userInput = inputBox.Text;
-    var box = MessageBoxManager.GetMessageBoxStandard("Box Title", userInput, ButtonEnum.Ok);
-    _ = await box.ShowWindowDialogAsync(win);
+    _ = await _msgBoxSvc.ShowAsync("Box Title", userInput, MessageBoxButtons.Ok);
 };
 ```
 
@@ -531,13 +533,13 @@ We've replaced the label with a TextBox! Then, when we click the button, we save
 In this example, we're throwing away the MessageBox's result:
 
 ```csharp
-_ = await box.ShowWindowDialogAsync(win);
+_ = await _msgBoxSvc.ShowAsync(...);
 ```
 
-If we wre using multiple buttons, say `ButtonEnum.OkCancel` or `ButtonEnum.YesNo`, we would want to get that result and act upon it:
+If we wre using multiple buttons, say `MessageBoxButtons.OkCancel`, we would want to get that result and act upon it:
 
 ```csharp
-var result = await box.ShowWindowDialogAsync(win);
+var result = await _msgBoxSvc.ShowAsync(...)
 
 switch (result) { ... }
 ```
@@ -547,22 +549,12 @@ Or something along those lines.
 You can also create InputBoxes:
 
 ```csharp
-var box = MessageBoxManager.GetMessageBoxStandard(
-    new MessageBoxStandardParams
-    {
-        ...
-        InputParams = new InputParams
-        {
-            DefaultValue = "Default Value",
-            Label = "Input a value:",
-        },
-    }
-);
-// After showing the box
-var userInput = box.InputValue;
-```
+var result = await _msgBoxSvc.ShowInputAsync("Test", "What's your name?", string.Empty, MessageBoxButtons.Ok);
 
-For more information about MessageBoxes, check out the [MessageBox.Avalonia documentation](https://github.com/AvaloniaCommunity/MessageBox.Avalonia).
+if (result is null) return; // or make some default values
+
+var (buttons, userInput) = result; // Get the clicked button and the text the user inputted
+```
 
 ## To Be Continued...
 
