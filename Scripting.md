@@ -420,19 +420,16 @@ I'm going to stop showing the full source here, instead showing just the importa
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Holo.Providers;
 
 // Inside your script class
+private readonly IWindowService _windowService = ScriptServiceLocator.Get<IWindowService>();
+
 public override async Task<ExecutionResult> ExecuteAsync()
 {
     var count = 0;
 
-    var win = new Window
-    {
-        Title = "Button Window",
-        Width = 256,
-        Height = 256,
-        WindowStartupLocation = WindowStartupLocation.CenterScreen,
-    };
+    var win = new Window { Title = "Button Window" };
 
     var label = new Label { Content = "Click the button to begin", };
 
@@ -450,12 +447,10 @@ public override async Task<ExecutionResult> ExecuteAsync()
     };
 
     var stack = new StackPanel();
-    stack.Children.Add(label);
-    stack.Children.Add(button);
-
+    stack.Children.AddRange([label, button]);
     win.Content = stack;
 
-    win.Show();
+    await _windowService.ShowDialogAsync(win); // Show the window as a dialog window
 
     return ExecutionResult.Success;
 }
@@ -488,18 +483,19 @@ Of course, if you do that, you'll need to make `count` a global variable not sco
 
 ```csharp
 var stack = new StackPanel();
-stack.Children.Add(label);
-stack.Children.Add(button);
+stack.Children.AddRange([label, button]);
 win.Content = stack;
 ```
 
 Here we create a [StackPanel](https://docs.avaloniaui.net/docs/reference/controls/stackpanel), add the label and button to it, and make the panel the window's content. Windows can only have 1 child, so we need a multi-child capable panel, like the StackPanel, to contain our things.
 
 ```csharp
-win.Show();
+await _windowService.ShowDialogAsync(win);
 ```
 
-Finally, we show the window. In real scripts, you'd probably want to use `ShowDialog(TopLevel)`, which takes in a reference to the main window. I plan on providing a service that provides the TopLevel to you.
+Finally, we show the window as a dialog. You can also use `ShowWindow()` to show a non-dialog window, and `ShowDialogAsync<T>()` if your dialog will return an object on close.
+
+By Default, the WindowService's `ShowX()` methods will apply automatic sizing and disable resize, but you can override this behavior by specifying width, height, or CanResize values when calling.
 
 You'll likely want to take a look at the [Controls Reference](https://docs.avaloniaui.net/docs/reference/controls/) to see exactly what you can put in your windows.
 
