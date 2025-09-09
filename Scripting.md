@@ -518,7 +518,7 @@ var inputBox = new TextBox { Watermark = "Input some text here!" };
 button.Click += async (_, _) =>
 {
     userInput = inputBox.Text;
-    _ = await _msgBoxSvc.ShowAsync("Box Title", userInput, MessageBoxButtons.Ok);
+    _ = await _msgBoxSvc.ShowAsync("Box Title", userInput);
 };
 ```
 
@@ -532,10 +532,10 @@ In this example, we're throwing away the MessageBox's result:
 _ = await _msgBoxSvc.ShowAsync(...);
 ```
 
-If we wre using multiple buttons, say `MessageBoxButtons.OkCancel`, we would want to get that result and act upon it:
+If we were using multiple buttons, say `MsgBoxButtonSet.OkCancel`, we would want to get that result and act upon it:
 
 ```csharp
-var result = await _msgBoxSvc.ShowAsync(...)
+var result = await _msgBoxSvc.ShowAsync("Title", "Body", MsgBoxButtonSet.OkCancel, MsgBoxButton.Ok);
 
 switch (result) { ... }
 ```
@@ -545,11 +545,11 @@ Or something along those lines.
 You can also create InputBoxes:
 
 ```csharp
-var result = await _msgBoxSvc.ShowInputAsync("Test", "What's your name?", string.Empty, MessageBoxButtons.Ok);
+var result = await _msgBoxSvc.ShowInputAsync("Test", "What's your name?", string.Empty, MsgBoxButtonSet.Ok, MsgBoxButton.Ok);
 
 if (result is null) return; // or make some default values
 
-var (buttons, userInput) = result; // Get the clicked button and the text the user inputted
+var (button, userInput) = result; // Get the clicked button and the text the user inputted
 ```
 
 ## To Be Continued...
