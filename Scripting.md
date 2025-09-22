@@ -51,7 +51,7 @@ public class HelloWorld : HoloScript
         })
     { }
 
-    public override async Task<ExecutionResult> ExecuteAsync()
+    public override async Task<ExecutionResult> ExecuteAsync(string? methodName)
     {
         Logger.Info("Hello, World!");
         return ExecutionResult.Success;
@@ -59,7 +59,7 @@ public class HelloWorld : HoloScript
 }
 ```
 
-### Piecing it all together
+### Explanation
 
 ```csharp
 using System.Threading.Tasks;
@@ -85,7 +85,7 @@ public class HelloWorld : HoloScript
 Create a class called `HelloWorld` that derives from `HoloScript`.
 
 ```csharp
-public override async Task<ExecutionResult> ExecuteAsync()
+public override async Task<ExecutionResult> ExecuteAsync(string? methodName)
 {
     Logger.Info("Hello, World!");
     return ExecutionResult.Success;
@@ -94,7 +94,7 @@ public override async Task<ExecutionResult> ExecuteAsync()
 
 `ExecuteAsync` is the main entry point for scripts. When the user executes a script, this function is called. It returns an `ExecutionResult`, which we'll take a closer look at later. Here, we're just invoking the `Logger` to print "Hello, World!" to the log and returning success.
 
-Next, we'll look at your script's (optional) second entry point.
+Next, we'll dive into the `methodName` parameter.
 
 ## Doing more than one thing
 
@@ -145,13 +145,10 @@ public class HanksCalculator : HoloScript
 
     public HanksCalculator : base(_info) { }
 
-    public override async Task<ExecutionResult> ExecuteAsync()
+    public override async Task<ExecutionResult> ExecuteAsync(string? methodName)
     {
-        return ExecutionResult.Success; // Nothing here!
-    }
-
-    public override async Task<ExecutionResult> ExecuteAsync(string methodName)
-    {
+        if (string.IsNullOrEmpty(methodName)) // Null check!
+            return ExecutionResult.Failure;
         switch (methodName)
         {
             case "add":
@@ -169,7 +166,7 @@ public class HanksCalculator : HoloScript
 }
 ```
 
-### Piecing it all together
+### Explanation
 
 Well, there's a bit more to see here! First, you'll notice I moved the `ModuleInfo` initialization out of the constructor:
 
@@ -181,15 +178,15 @@ public HanksCalculator : base(_info) { }
 
 This is just for readability purposes, and has no effect on the script itself. By the way, a common convention in C#-land is to prefix private members with an underscore, hence the name `_info`. Feel free to follow the convention if you wish :)
 
-Note that we've set `Headless = true`. This will prevent the default entry point from being listed in the scripts menu. (We're only allowed to use it because we have exported methods.) We still need to have an implementation of the default entry point, because it can still be called - if a user binds a key to it, for example. Here, it's not used at all, so we just return.
+Note that we've set `Headless = true`. This will prevent the "root" entry point (with no method name) from being listed in the scripts menu. (We're only allowed to use it because we have exported methods.)
 
 Now, onto the main event:
 
 ```csharp
-public override async Task<ExecutionResult> ExecuteAsync(string methodName)
+public override async Task<ExecutionResult> ExecuteAsync(string? methodName)
 ```
 
-This is the entry point for methods. Ameko will call this method with the provided function name.
+If the user invokes an exported method, Ameko will call this method with the provided function name. Otherwise, the parameter will be `null`. You should always perform a null check if you're planning on exporting methods. Additionally, the null check can be used to perform the "root action" if Headless is false.
 
 What you do with this info is up to you. A common paradigm is to use a `switch` block, as seen in the example:
 
@@ -211,11 +208,13 @@ switch (methodName)
 The `switch` block executes the section with the appropriate label, or `default` if none of them match. Because this is a simple example, all options are self-contained, but for larger scripts, you'll probably want to split the options out into their own functions:
 
 ```csharp
-switch (methodName)
 // In the execute method
-case "add":
-    Add();
-    break;
+switch (methodName)
+{
+    case "add":
+        Add();
+        break;
+}
 
 // Outside the method, in the class
 private void Add() { ... }
@@ -231,18 +230,23 @@ It's time to get to the things you actually want to do! Let's make a script that
 
 The `ScriptServiceLocator` is what Ameko uses to expose internal functionality to scripts. For example, to get the currently-open `Workspace` (which contains the ASS Document), you need access to the open `Project`, which is provided by the `ProjectProvider`. Sounds complicated, right? Fortunately, while there is a bit of boilerplate involved, the actual process is quite simple!
 
-If we need the `ProjectProvider`, we just need to ask for it:
+The `ScriptServiceLocator` is accessible from anywhere, but it's best to use it either in your script's constructor or as part of the variable definition:
 
 ```csharp
-// The Locator and Project Provider are in this imports:
+// The Locator and Project Provider are in this import:
 using Holo.Providers;
 
-var projectProvider = ScriptServiceLocator.Get<IProjectProvider>();
+// You can use the locator here at definition-time
+private readonly IProjectProvider projectProvider;
+
+// Or you can use it in the constructor
+public MyCoolScript() : base(_info)
+{
+    projectProvider = ScriptServiceLocator.Get<IProjectProvider>();
+}
 ```
 
 And that's it! You now have access to the `ProjectProvider`. You may be wondering why we asked for an `IProjectProvider`, and that's because Ameko uses Dependency Injection under the hood. The only part relevant to scripting is that you'll need to request an interface, hence the `I`.
-
-The `ScriptServiceLocator` is accessible from anywhere, but it's probably best to isolate its use it to your script's constructor (mostly for readability's sake). For everyone's sanity, *never* use the `ScriptServiceLocator` in a loop.
 
 ### Let's build a script that does something!
 
@@ -262,14 +266,11 @@ public class UppercaseMachine : HoloScript
         QualifiedName = "example.uppercaseMachine"
     };
 
-    private readonly IProjectProvider _prjProvider;
+    private readonly IProjectProvider _prjProvider = ScriptServiceLocator.Get<IProjectProvider>();
 
-    public UppercaseMachine() : base(_info)
-    {
-        _prjProvider = ScriptServiceLocator.Get<IProjectProvider>();
-    }
+    public UppercaseMachine() : base(_info) { }
 
-    public override async Task<ExecutionResult> ExecuteAsync()
+    public override async Task<ExecutionResult> ExecuteAsync(string? methodName)
     {
         var currentWorkspace = _prjProvider.Current.WorkingSpace;
         var activeEvent = currentWorkspace?.SelectionManager.ActiveEvent;
@@ -287,24 +288,21 @@ public class UppercaseMachine : HoloScript
 }
 ```
 
-### Piecing it all together
+### Explanation
 
 Starting from the top, remember your imports!
 
 ```csharp
-private readonly IProjectProvider _prjProvider;
+private readonly IProjectProvider _prjProvider = ScriptServiceLocator.Get<IProjectProvider>();
 ```
 
-This creates a variable for our Project Provider that we can use elsewhere in our script. We'll need to initialize it in our constructor:
+This creates a variable for our Project Provider that we can use elsewhere in our script.
 
 ```csharp
-public UppercaseMachine() : base(_info)
-{
-    _prjProvider = ScriptServiceLocator.Get<IProjectProvider>();
-}
+public UppercaseMachine() : base(_info) { }
 ```
 
-Here we initialize that variable. If we needed access to more services, we'd do that here.
+Here we have an empty constructor. We could initialize the Project Provider here instead if we wanted to.
 
 ```csharp
 var currentWorkspace = _prjProvider.Current.WorkingSpace;
@@ -425,7 +423,7 @@ using Holo.Providers;
 // Inside your script class
 private readonly IWindowService _windowService = ScriptServiceLocator.Get<IWindowService>();
 
-public override async Task<ExecutionResult> ExecuteAsync()
+public override async Task<ExecutionResult> ExecuteAsync(string? methodName)
 {
     var count = 0;
 
@@ -456,7 +454,7 @@ public override async Task<ExecutionResult> ExecuteAsync()
 }
 ```
 
-### Piecing it all together
+### Explanation
 
 The imports should be rather self-explanatory.
 
@@ -522,7 +520,7 @@ button.Click += async (_, _) =>
 };
 ```
 
-#### Piecing it all together
+#### Explanation
 
 We've replaced the label with a TextBox! Then, when we click the button, we save the text from the TextBox and use it to build a MessageBox. Note that the callback is now `async`.
 
