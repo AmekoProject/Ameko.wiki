@@ -53,7 +53,7 @@ public class HelloWorld : HoloScript
 
     public override async Task<ExecutionResult> ExecuteAsync(string? methodName)
     {
-        Logger.Info("Hello, World!");
+        Logger.LogInformation("Hello, World!");
         return ExecutionResult.Success;
     }
 }
@@ -87,7 +87,7 @@ Create a class called `HelloWorld` that derives from `HoloScript`.
 ```csharp
 public override async Task<ExecutionResult> ExecuteAsync(string? methodName)
 {
-    Logger.Info("Hello, World!");
+    Logger.LogInformation("Hello, World!");
     return ExecutionResult.Success;
 }
 ```
@@ -152,13 +152,13 @@ public class HanksCalculator : HoloScript
         switch (methodName)
         {
             case "add":
-                Logger.Info(5 + 10);
+                Logger.LogInformation(5 + 10);
                 break;
             case "subtract":
-                Logger.Info(5 - 10);
+                Logger.LogInformation(5 - 10);
                 break;
             default:
-                Logger.Error($"Unknown method {methodName}");
+                Logger.LogError("Unknown method {Name}", methodName);
                 break;
         }
         return ExecutionResult.Success;
@@ -194,13 +194,13 @@ What you do with this info is up to you. A common paradigm is to use a `switch` 
 switch (methodName)
 {
     case "add":
-        Logger.Info(5 + 10);
+        Logger.LogInformation(5 + 10);
         break;
     case "subtract":
-        Logger.Info(5 - 10);
+        Logger.LogInformation(5 - 10);
         break;
     default:
-        Logger.Error($"Unknown method {methodName}");
+        Logger.LogError("Unknown method {Name}", methodName);
         break;
 }
 ```
