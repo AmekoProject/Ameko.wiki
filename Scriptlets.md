@@ -26,7 +26,7 @@ Ameko will call the `execute` function when your script is invoked, passing in t
 
 ## Hello, World!
 
-Let's take a look at a simple Hello World scriptlet. Ameko injects a logger in with the name `logger`, so you have full logging access.
+Let's take a look at a simple Hello World scriptlet. Ameko injects `log` and `err` methods for logging.
 
 ```js
 const scriptInfo = {
@@ -35,7 +35,7 @@ const scriptInfo = {
 };
 
 function execute(prj) {
-  logger.Info("Hello, World!");
+  log("Hello, World!");
   return true;
 }
 ```
