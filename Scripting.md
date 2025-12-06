@@ -7,12 +7,12 @@ Scripts are written in standard C#. There are also [Scriptlets](https://github.c
 
 All scripts are required to have two things: a self-identifying constructor, and a default entry point. Let's begin by looking at the "self-identification" part.
 
-### ModuleInfo
+### PackageInfo
 
-`ModuleInfo` contains basic information that identifies your script to Ameko:
+`PackageInfo` contains basic information that identifies your script to Ameko:
 
 ```csharp
-class ModuleInfo
+class PackageInfo
 {
     string DisplayName;
     string QualifiedName;
@@ -30,7 +30,7 @@ class ModuleInfo
 - **Submenu** lets you define a submenu for the script. By default, scripts are placed in the root menu.
 - **Headless** allows you to avoid having the default entry point in the menu *if* there are exported methods.
 
-Now that we understand `ModuleInfo`, let's take a look at what it takes to say "Hello, World!"
+Now that we understand `PackageInfo`, let's take a look at what it takes to say "Hello, World!"
 
 ## Hello, World!
 
@@ -38,18 +38,19 @@ This Hello World example represents the simplest possible script:
 
 ```csharp
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 using Holo.Scripting;
 using Holo.Scripting.Models;
 
 public class HelloWorld : HoloScript
 {
-    public HelloWorld() : base(
-        new ModuleInfo
-        {
-            DisplayName = "Hello World",
-            QualifiedName = "example.helloWorld"
-        })
-    { }
+    private static readonly PackageInfo _info = new()
+    {
+        DisplayName = "Hello World",
+        QualifiedName = "example.helloWorld"
+    };
+
+    public HelloWorld() : base(_info) { }
 
     public override async Task<ExecutionResult> ExecuteAsync(string? methodName)
     {
@@ -63,26 +64,27 @@ public class HelloWorld : HoloScript
 
 ```csharp
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 using Holo.Scripting;
 using Holo.Scripting.Models;
 ```
 
-These import statements are required for all scripts. The `Tasks` import provides access to asynchronous execution, and the `Holo.Scripting` imports are for the script data itself.
+These import statements are required for all scripts. The `Tasks` import provides access to asynchronous execution, `Logging` for the logger, and the `Holo.Scripting` imports are for the script data itself.
 
 ```csharp
 public class HelloWorld : HoloScript
 {
-    public HelloWorld() : base(
-        new ModuleInfo
-        {
-            DisplayName = "Hello World",
-            QualifiedName = "example.helloWorld"
-        })
-    { }
+    private static readonly PackageInfo _info = new()
+    {
+        DisplayName = "Hello World",
+        QualifiedName = "example.helloWorld"
+    };
+
+    public HelloWorld() : base(_info) { }
 }
 ```
 
-Create a class called `HelloWorld` that derives from `HoloScript`.
+Create a class called `HelloWorld` that derives from `HoloScript`, providing the specified PackageInfo.
 
 ```csharp
 public override async Task<ExecutionResult> ExecuteAsync(string? methodName)
@@ -119,12 +121,13 @@ Now, let's make a calculator that can calculate whatever you want, as long as it
 
 ```csharp
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 using Holo.Scripting;
 using Holo.Scripting.Models;
 
 public class HanksCalculator : HoloScript
 {
-    private static readonly ModuleInfo _info = new ModuleInfo
+    private static readonly PackageInfo _info = new()
     {
         DisplayName = "Hank's Calculator",
         QualifiedName = "hankhill.calculator",
@@ -168,17 +171,7 @@ public class HanksCalculator : HoloScript
 
 ### Explanation
 
-Well, there's a bit more to see here! First, you'll notice I moved the `ModuleInfo` initialization out of the constructor:
-
-```csharp
-private readonly ModuleInfo _info = new ModuleInfo { ... }
-
-public HanksCalculator : base(_info) { }
-```
-
-This is just for readability purposes, and has no effect on the script itself. By the way, a common convention in C#-land is to prefix private members with an underscore, hence the name `_info`. Feel free to follow the convention if you wish :)
-
-Note that we've set `Headless = true`. This will prevent the "root" entry point (with no method name) from being listed in the scripts menu. (We're only allowed to use it because we have exported methods.)
+Well, there's a bit more to see here! You'll notice that we've set `Headless = true`. This will prevent the "root" entry point (with no method name) from being listed in the scripts menu. (We're only allowed to use it because we have exported methods.)
 
 Now, onto the main event:
 
@@ -260,7 +253,7 @@ using Holo.Scripting.Models;
 
 public class UppercaseMachine : HoloScript
 {
-    private static readonly ModuleInfo _info = new ModuleInfo
+    private static readonly PackageInfo _info = new()
     {
         DisplayName = "Uppercase Machine",
         QualifiedName = "example.uppercaseMachine"
@@ -346,30 +339,19 @@ activeEvent.Text = activeEvent.Text.ToUpper();
 ```
 
 Here, we set the text property of the currently-selected line to be UPPERCASE.
-
-Because we're modifying an existing line, we want to tell Ameko to track the event we're modifying:
-
-```csharp
-currentWorkspace.Document.HistoryManager.BeginTransaction(activeEvent);
-```
-
 Once we've made the change, we need to commit it to history. We edited the text of the active event, so that's exactly what we commit:
 
 ```csharp
-currentWorkspace.Commit(activeEvent, ChangeType.Modify);
+currentWorkspace.Commit(activeEvent, ChangeType.ModifyEventText);
 ```
 
 Easy peasy. If we were editing *multiple* events, we'd pass a list in:
 
 ```csharp
-currentWorkspace.Document.HistoryManager.BeginTransaction(listOfEventsToChange);
-// Do change
-currentWorkspace.Commit(listOfChangedEvents, ChangeType.Modify);
+currentWorkspace.Commit(listOfChangedEvents, ChangeType.ModifyEventText);
 ```
 
-And of course, if we were doing something else, we'd pick the appropriate `ChangeType` - like `Add` or `Remove`.
-
-Note that if you're only adding/removing events, you don't need to begin a transaction - that's only needed if you're modifying events' text.
+And of course, if we were doing something else, we'd pick the appropriate `ChangeType` - like `AddEvent` or `RemoveStyle`.
 
 ## Using libraries
 
