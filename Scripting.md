@@ -37,6 +37,7 @@ Now that we understand `PackageInfo`, let's take a look at what it takes to say 
 This Hello World example represents the simplest possible script:
 
 ```csharp
+// SPDX-License-Identifier: MPL-2.0
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Holo.Scripting;
@@ -61,6 +62,12 @@ public class HelloWorld : HoloScript
 ```
 
 ### Explanation
+
+```csharp
+// SPDX-License-Identifier: MPL-2.0
+```
+
+Flags this script as being licensed under the [Mozilla Public License 2.0](https://www.mozilla.org/en-US/MPL/2.0/). You are free to use whatever license you want as long as it permits Ameko and Holo to legally load and execute it. I recommend using the MPL as a good balance between permissive and copyleft.
 
 ```csharp
 using System.Threading.Tasks;
@@ -120,6 +127,7 @@ class MethodInfo
 Now, let's make a calculator that can calculate whatever you want, as long as it's adding and subtracting the numbers `5` and `10`.
 
 ```csharp
+// SPDX-License-Identifier: MPL-2.0
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Holo.Scripting;
@@ -246,6 +254,7 @@ And that's it! You now have access to the `ProjectProvider`. You may be wonderin
 Finally, a script that does something! This script will naïvely make the the text content of the selected event UPPERCASE (without regard for tags).
 
 ```csharp
+// SPDX-License-Identifier: MPL-2.0
 using System.Threading.Tasks;
 using Holo.Providers;
 using Holo.Scripting;
