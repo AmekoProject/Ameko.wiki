@@ -658,13 +658,7 @@ blocks.InsertRange(plainBlockIdx, [left, ovr, right]);
 
 ### Updating the event's text to use new blocks
 
-When you're done modifying blocks and tags, you will want to update the event's text. To do this, simply call:
-
-```csharp
-Event.UpdateText(blocks)
-```
-
-and the event will be updated. Don't forget to commit your changes afterwards!
+When you're done modifying blocks and tags, you will want to update the event's text. To do this, simply call `Event.UpdateText(blocks)` and the event will be updated. Don't forget to commit your changes afterwards!
 
 ## To Be Continued...
 
