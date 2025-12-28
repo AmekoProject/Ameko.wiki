@@ -541,6 +541,131 @@ if (result is null) return; // or make some default values
 var (button, userInput) = result; // Get the clicked button and the text the user inputted
 ```
 
+## Working with Blocks and Tags
+
+### Blocks
+
+For some scripts, you will want to work with the parsed event text, rather than just the text as a whole. That's where Blocks and Tags come in. Event text is made up of one or more blocks: `PlainBlock`, OverrideBlock`, `CommentBlock`, and `DrawingBlock`. Most of the time you will be dealing with Plain and Override blocks. Let's take a look at an event:
+
+```
+{\fscx120\pos(90,140)}The quick {\i1}brown{\i0} fox{it could be an arctic fox} jumps over the lazy dog.
+```
+
+This event has 8 blocks:
+
+1. `{\fscx120\pos(90,140)}` - Override
+2. `The quick ` - Plain
+3. `{\i1}` - Override
+4. `brown` - Plain`
+5. `{\i0}` - Override
+6. ` fox` - Plain
+7. `{it could be an arctic fox}` - Comment
+8. ` jumps over the lazy dog.` - Plain
+
+Use `Event.ParseBlocks()` to get a list of blocks.
+
+```csharp
+public abstract class Block
+{
+    public BlockType Type { get; }
+    public virtual string Text { get; }
+}
+```
+
+By default, you get a read-only view of the block and its text. This is the case for all blocks except `OverrideBlock`, which allows you to manipulate its tags:
+
+```csharp
+public class OverrideBlock
+{
+    public List<OverrideTag> Tags { get; }
+}
+```
+
+If you want to access an `OverrideBlock`'s tags, you will need to cast it. Here are some casting methods:
+
+```csharp
+// Unsafe options - make sure it is in fact an OverrideBlock first!
+var over = block as OverrideBlock;
+var over = (OverrideBlock)block;
+// Safe options
+if (block is OverrideBlock over) { ... }
+var overs = blocks.OfType<OverrideBlock().ToList();
+```
+
+And now, tag time.
+
+### Tags
+
+All tags have an associated class, which makes working with them quite explicit (and hopefully less prone to error).
+
+All tags have a `Name`, so you can filter by name or by type before digging in deeper. Filtering by type is recommended to avoid including "broken" tags in your search. For example, `\pos(1)` is *not* an `OverrideTag.Pos`, but an `OverrideTag.Unknown`, since it doesn't have enough arguments. This would cause a cast to fail, so it's always safer to work with types.
+
+```csharp
+var pos = Tags.OfType<OverrideTag.Pos>().FirstOrDefault(); // Null if nonexistent
+```
+
+Most tags have two ways of working with them - typed and untyped ("raw"):
+
+```csharp
+public class Pos : OverrideTag
+{
+    public double X;
+    public double Y;
+    public string? RawX;
+    public string? RawY;
+
+    public Pos(double x, double y) {}
+    public Pos(string x, string y) {}
+}
+```
+
+The "raw" values are the source of truth - they are what will be used when converting back to a string. The typed values will convert to and from the string following ass parsing guidelines. For example, if `RawX` is `123.45.6`, `X` will be `123.45`. If `RawY` is `asdf`, `Y` will be `0`.
+
+This allows for a balance between the safety of "guaranteed good values" (`X`, `Y`) and the flexibility of untyped values (`RawX`, `RawY`).
+
+When should you use which? Generally, if you're working with "end-user" values - that is, what will be shipped to the renderer - you should use the typed values. Using the typed values guarantees you will have valid values, and grants all the benefits of using ints, doubles, etc. If you're working with more behind-the-scenes stuff, like templates, you should use the raw values. After all, `!foo($bar)!` is not a number.
+
+### Helper methods
+
+Some helper methods have been provided (`using AssCS.Overrides.Blocks.BlockListExtensions;`):
+
+- `int NormalizeIndex(int originIndex)`
+- `int NormalizeIndex(int plainBlockIdx, int originIndex)`
+- `int NormalizedBlockAt(int normalizedIndex)`
+- `OverrideTag? FindTag(int blockIdx, string tagName, string alt = "")`
+- `int SetTag(OverrideTag tag, int normPos, int originPos)`
+
+You may find these useful, or you may prefer to write your own helpers.
+
+### Inserting an `OverrideBlock` into a `PlainBlock`
+
+While the *easiest* way to do this is to work with the text directly, using blocks is the safer option. Because `PlainBlock`s are immutable, you will need to split it where you intend to insert the override. The two-parameter `NormalizeIndex` helper is useful here:
+
+```csharp
+var plainBlockIdx = 2;
+var plainBlock = blocks[plainBlockIdx];
+var overrideBlock = ...;
+
+// Split the plain block
+var splitIdx = NormalizeIndex(blocks, plainBlockIdx, caretPosition); // Wherever you want to split
+var left = new PlainBlock(plainBlock.Text[..splitIdx]);
+var right = new PlainBlock(plainBlock.Text[splitIdx..]);
+
+// Remove the plain block and add the new blocks in its place
+blocks.RemoveAt(plainBlockIdx);
+blocks.InsertRange(plainBlockIdx, [left, ovr, right]);
+```
+
+### Updating the event's text to use new blocks
+
+When you're done modifying blocks and tags, you will want to update the event's text. To do this, simply call:
+
+```csharp
+Event.UpdateText(blocks)
+```
+
+and the event will be updated. Don't forget to commit your changes afterwards!
+
 ## To Be Continued...
 
 That's all I have for now! Come back later and there might be new goodies to read about! Or maybe the whole page will be different - anything's possible!
