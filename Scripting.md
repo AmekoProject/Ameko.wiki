@@ -545,7 +545,7 @@ var (button, userInput) = result; // Get the clicked button and the text the use
 
 ### Blocks
 
-For some scripts, you will want to work with the parsed event text, rather than just the text as a whole. That's where Blocks and Tags come in. Event text is made up of one or more blocks: `PlainBlock`, OverrideBlock`, `CommentBlock`, and `DrawingBlock`. Most of the time you will be dealing with Plain and Override blocks. Let's take a look at an event:
+For some scripts, you will want to work with the parsed event text, rather than just the text as a whole. That's where Blocks and Tags come in. Event text is made up of one or more blocks: `PlainBlock`, `OverrideBlock`, `CommentBlock`, and `DrawingBlock`. Most of the time you will be dealing with Plain and Override blocks. Let's take a look at an event:
 
 ```
 {\fscx120\pos(90,140)}The quick {\i1}brown{\i0} fox{it could be an arctic fox} jumps over the lazy dog.
