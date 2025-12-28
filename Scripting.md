@@ -556,7 +556,7 @@ This event has 8 blocks:
 1. `{\fscx120\pos(90,140)}` - Override
 2. `The quick ` - Plain
 3. `{\i1}` - Override
-4. `brown` - Plain`
+4. `brown` - Plain
 5. `{\i0}` - Override
 6. ` fox` - Plain
 7. `{it could be an arctic fox}` - Comment
