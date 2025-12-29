@@ -631,7 +631,8 @@ Some helper methods have been provided (`using AssCS.Overrides.Blocks.BlockListE
 
 - `int NormalizeIndex(int originIndex)`
 - `int NormalizeIndex(int plainBlockIdx, int originIndex)`
-- `int NormalizedBlockAt(int normalizedIndex)`
+- `int BlockIndexAt(int originIndex)`
+- `Block GetBlockAt(int originIndex)`
 - `OverrideTag? FindTag(int blockIdx, string tagName, string alt = "")`
 - `int SetTag(OverrideTag tag, int normPos, int originPos)`
 
