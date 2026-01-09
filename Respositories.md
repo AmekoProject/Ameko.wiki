@@ -11,7 +11,7 @@ Repositories form the building blocks of Ameko's package manager. A repository c
 }
 ```
 
-The repository structure should be pretty self-explanatory. The `IsBetaChannel` field is intended to be used to mark entire repositories as being beta-channel, but this feature has not been implemented. Additionally, repositories are currently recursively-discovered, so you can link to more repositories in your repository and they will automatically be pulled in. This behavior is subject to change. Do note, however, that users can directly add your repository from within the Package Manager - you do *not* need to be added to the base tree.
+The repository structure should be pretty self-explanatory. The `IsBetaChannel` field is intended to be used to mark entire repositories as being beta-channel, but this feature has not been implemented. Additionally, repositories are currently recursively-discovered, so you can link to more repositories in your repository and they will automatically be pulled in. This behavior is subject to change. Do note, however, that users can directly add your repository from within the Package Manager - your repository does *not* need to be added to the base tree to be available to users.
 
 ## Packages
 
