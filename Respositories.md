@@ -11,7 +11,9 @@ Repositories form the building blocks of Ameko's package manager. A repository c
 }
 ```
 
-The repository structure should be pretty self-explanatory. The `IsBetaChannel` field is intended to be used to mark entire repositories as being beta-channel, but this feature has not been implemented. Additionally, repositories are currently recursively-discovered, so you can link to more repositories in your repository and they will automatically be pulled in. This behavior is subject to change.
+The repository structure should be pretty self-explanatory. The `IsBetaChannel` field is intended to be used to mark entire repositories as being beta-channel, but this feature has not been implemented. Additionally, repositories are currently recursively-discovered, so you can link to more repositories in your repository and they will automatically be pulled in. This behavior is subject to change. Do note, however, that users can directly add your repository from within the Package Manager - you do *not* need to be added to the base tree.
+
+## Packages
 
 Now, let's take a look at a package entry:
 
@@ -77,3 +79,7 @@ Finally, the `Changelog` is a list of changelog objects. Users can view the chan
     ]
 }
 ```
+
+## Example
+
+You can use the [base repository](https://github.com/AmekoProject/Ameko-Package-Manager/blob/main/base.json) as a guide for your own repositories.
