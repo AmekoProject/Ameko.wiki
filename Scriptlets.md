@@ -50,14 +50,14 @@ const scriptInfo = {
   qualifiedName = "example.uppercaseMachine",
 };
 
-function execute(sln) {
-  const activeEvent = sln.WorkingSpace.Selectionmanager.ActiveEvent;
-  if (!activeEvent) return false;
+function execute(prj) {
+    const activeEvent = prj.WorkingSpace.SelectionManager.ActiveEvent;
+    if (!activeEvent) return false;
 
-  activeEvent.Text = activeEvent.Text.toUpperCase();
+    activeEvent.Text = activeEvent.Text.toUpperCase();
 
-  sln.WorkingSpace.Commit(activeEvent, CommitType.EventText);
-  return true;
+    prj.WorkingSpace.Commit(activeEvent, ChangeType.ModifyEventText);
+    return true;
 }
 ```
 
