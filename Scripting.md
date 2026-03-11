@@ -54,7 +54,7 @@ public class HelloWorld : HoloScript
 
     public HelloWorld() : base(_info) { }
 
-    public override async Task<ExecutionResult> ExecuteAsync(string? methodName)
+    public override async Task<ExecutionResult> ExecuteAsync(string? methodName, ScriptArgs? args = null)
     {
         Logger.LogInformation("Hello, World!");
         return ExecutionResult.Success;
@@ -95,7 +95,7 @@ public class HelloWorld : HoloScript
 Create a class called `HelloWorld` that derives from `HoloScript`, providing the specified PackageInfo.
 
 ```csharp
-public override async Task<ExecutionResult> ExecuteAsync(string? methodName)
+public override async Task<ExecutionResult> ExecuteAsync(string? methodName, ScriptArgs? args = null)
 {
     Logger.LogInformation("Hello, World!");
     return ExecutionResult.Success;
@@ -157,7 +157,7 @@ public class HanksCalculator : HoloScript
 
     public HanksCalculator : base(_info) { }
 
-    public override async Task<ExecutionResult> ExecuteAsync(string? methodName)
+    public override async Task<ExecutionResult> ExecuteAsync(string? methodName, ScriptArgs? args = null)
     {
         if (string.IsNullOrEmpty(methodName)) // Null check!
             return ExecutionResult.Failure;
@@ -185,7 +185,7 @@ Well, there's a bit more to see here! You'll notice that we've set `Headless = t
 Now, onto the main event:
 
 ```csharp
-public override async Task<ExecutionResult> ExecuteAsync(string? methodName)
+public override async Task<ExecutionResult> ExecuteAsync(string? methodName, ScriptArgs? args = null)
 ```
 
 If the user invokes an exported method, Ameko will call this method with the provided function name. Otherwise, the parameter will be `null`. You should always perform a null check if you're planning on exporting methods. Additionally, the null check can be used to perform the "root action" if Headless is false.
@@ -250,6 +250,17 @@ public MyCoolScript() : base(_info)
 
 And that's it! You now have access to the `ProjectProvider`. You may be wondering why we asked for an `IProjectProvider`, and that's because Ameko uses Dependency Injection under the hood. The only part relevant to scripting is that you'll need to request an interface, hence the `I`.
 
+### The Script Invoker
+
+You may have noticed the `ScriptArgs? args = null` in the `ExecuteAsync` definition. Ameko allows scripts to invoke other scripts! But, while it makes sense to prompt the user for input with a GUI when the user executes the script themselves, it might not make sense when the script is being invoked by another script. That's where `ScriptArgs` comes in. When invoking another script, you can pass arguments to it, and the invoked script can use them to its heart's content.
+
+Here's how it works:
+
+1. Script A pulls in the ScriptInvoker: `var invoker = ScriptServiceLocater.Get<IScriptInvoker>();`
+2. Script A defines the arguments: `var args = new ScriptArgs().With("name": "Joe").With("times", "5);`
+3. Script A invokes Script B with the arguments: `var result = await invoker.InvokeAsync("example.scriptB", args);`
+4. Script B receives the arguments: `if (args.TryGet<string>("name", out var name)) { ... }`
+
 ### Let's build a script that does something!
 
 Finally, a script that does something! This script will naïvely make the the text content of the selected event UPPERCASE (without regard for tags).
@@ -273,7 +284,7 @@ public class UppercaseMachine : HoloScript
 
     public UppercaseMachine() : base(_info) { }
 
-    public override async Task<ExecutionResult> ExecuteAsync(string? methodName)
+    public override async Task<ExecutionResult> ExecuteAsync(string? methodName, ScriptArgs? args = null)
     {
         var currentWorkspace = _prjProvider.Current.WorkingSpace;
         var activeEvent = currentWorkspace?.SelectionManager.ActiveEvent;
@@ -415,7 +426,7 @@ using Holo.Providers;
 // Inside your script class
 private readonly IWindowService _windowService = ScriptServiceLocator.Get<IWindowService>();
 
-public override async Task<ExecutionResult> ExecuteAsync(string? methodName)
+public override async Task<ExecutionResult> ExecuteAsync(string? methodName, ScriptArgs? args = null)
 {
     var count = 0;
 
