@@ -257,7 +257,7 @@ You may have noticed the `ScriptArgs? args = null` in the `ExecuteAsync` definit
 Here's how it works:
 
 1. Script A pulls in the ScriptInvoker: `var invoker = ScriptServiceLocater.Get<IScriptInvoker>();`
-2. Script A defines the arguments: `var args = new ScriptArgs().With("name": "Joe").With("times", "5);`
+2. Script A defines the arguments: `var args = new ScriptArgs().With("name": "Joe").With("times", 5);`
 3. Script A invokes Script B with the arguments: `var result = await invoker.InvokeAsync("example.scriptB", args);`
 4. Script B receives the arguments: `if (args.TryGet<string>("name", out var name)) { ... }`
 
