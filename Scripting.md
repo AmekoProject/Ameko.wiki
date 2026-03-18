@@ -250,6 +250,18 @@ public MyCoolScript() : base(_info)
 
 And that's it! You now have access to the `ProjectProvider`. You may be wondering why we asked for an `IProjectProvider`, and that's because Ameko uses Dependency Injection under the hood. The only part relevant to scripting is that you'll need to request an interface, hence the `I`.
 
+Currently, the following services are available via the locator:
+
+- [`IProjectProvider`](https://github.com/AmekoProject/Ameko/blob/master/Holo/Providers/IProjectProvider.cs) - Provides access to the current project.
+- [`IConfiguration`](https://github.com/AmekoProject/Ameko/blob/master/Holo/Configuration/IConfiguration.cs) - The user's configuration.
+- [`IGlobals`](https://github.com/AmekoProject/Ameko/blob/master/Holo/Configuration/IGlobals.cs) - Global values, e.g. styles, colors, etc.
+- [`IScriptConfigurationService`](https://github.com/AmekoProject/Ameko/blob/master/Holo/Scripting/IScriptConfigurationService.cs) - Configuration for your script.
+- [`IMessageService`](https://github.com/AmekoProject/Ameko/blob/master/Holo/Providers/IMessageService.cs) - Display a message in the bottom left of the window.
+- [`IMessageBoxService`](https://github.com/AmekoProject/Ameko/blob/master/Holo/Providers/IMessageBoxService.cs) - Display Message & Input boxes.
+- [`IWindowService`](https://github.com/AmekoProject/Ameko/blob/master/Holo/Providers/IWindowService.cs) - Display Windows & Dialogs.
+- [`ICultureService`](https://github.com/AmekoProject/Ameko/blob/master/Holo/Providers/ICultureService.cs) - User's language.
+- [`IScriptInvoker`](https://github.com/AmekoProject/Ameko/blob/master/Holo/Providers/IScriptInvoker.cs) - Invoke other scripts.
+
 ### The Script Invoker
 
 You may have noticed the `ScriptArgs? args = null` in the `ExecuteAsync` definition. Ameko allows scripts to invoke other scripts! But, while it makes sense to prompt the user for input with a GUI when the user executes the script themselves, it might not make sense when the script is being invoked by another script. That's where `ScriptArgs` comes in. When invoking another script, you can pass arguments to it, and the invoked script can use them to its heart's content.
