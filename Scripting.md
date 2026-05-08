@@ -586,26 +586,44 @@ This event has 8 blocks:
 7. `{it could be an arctic fox}` - Comment
 8. ` jumps over the lazy dog.` - Plain
 
-Use `Event.ParseBlocks()` to get a list of blocks.
+Use `Event.ParseBlocks()` to get a read-only list of blocks. You can convert the read-only list to a mutable list to make in-place modifications: `Event.ParseBlocks().ToList()`, but `Event.SetBlocks(blocks)` is required to reflect changes in the event.
+
+```csharp
+var blocks = evt.ParseBlocks().ToList();
+blocks.Add(new PlainBlock("Hello!");
+evt.SetBlocks(blocks);
+```
+
+Base Block type:
 
 ```csharp
 public abstract class Block
 {
     public BlockType Type { get; }
-    public virtual string Text { get; }
+    public virtual string Text { get; set; }
 }
 ```
 
-By default, you get a read-only view of the block and its text. This is the case for all blocks except `OverrideBlock`, which allows you to manipulate its tags:
+All blocks feature `Type` and `Text` fields. `CommentBlock` sports an additional `InnerText` field, which excludes the wrapping `{ }`, and `OverrideBlock` features `Tags` and `SetTags`.
 
 ```csharp
 public class OverrideBlock
 {
     public List<OverrideTag> Tags { get; }
+    public void SetTags(IEnumerable<OverrideTag> tags) {}
 }
 ```
 
-If you want to access an `OverrideBlock`'s tags, you will need to cast it. Here are some casting methods:
+Note that `Tags` is a mutable list, so you can use `block.Tags.Add(block)`, `block.Tags.Clear()`, etc. To replace the list as a whole, use `SetTags`:
+
+```csharp
+// Remove Pos and Org tags from the block
+block.SetTags(
+  block.Tags.Where(t => t is not OverrideTag.Pos or OverrideTag.Org)
+);
+```
+
+If you want to access a block's tags, you will need to cast it to `OverrideBlock`. Here are some casting methods:
 
 ```csharp
 // Unsafe options - make sure it is in fact an OverrideBlock first!
