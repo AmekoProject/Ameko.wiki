@@ -2,7 +2,7 @@ You can use scripts and libraries to enhance your Ameko experience. This page wi
 
 Scripts are written in standard C#. There are also [Scriptlets](https://github.com/9vult/Ameko/wiki/Scriptlets), which are much more constrained, but may be suitable for simple automations.
 
-Note: While this page discusses scripting for the Package Manager, a lot of the concepts also apply to the Scripting Playground, which allows for quick-and-dirty automation and testing without a formal script.
+Note: While this page discusses scripting for the Package Manager, a lot of the concepts also apply to the Scripting Playground, which allows for quick-and-dirty automation and testing without a formal script._text
 
 ##  What's in a script?
 
@@ -682,7 +682,7 @@ You may find these useful, or you may prefer to write your own helpers.
 
 ### Inserting an `OverrideBlock` into a `PlainBlock`
 
-While the *easiest* way to do this is to work with the text directly, using blocks is the safer option. Because `PlainBlock`s are immutable, you will need to split it where you intend to insert the override. The two-parameter `NormalizeIndex` helper is useful here:
+While the *easiest* way to do this is to work with the text directly, using blocks is the safer option. The two-parameter `NormalizeIndex` helper is useful here:
 
 ```csharp
 var plainBlockIdx = 2;
@@ -691,17 +691,19 @@ var overrideBlock = ...;
 
 // Split the plain block
 var splitIdx = NormalizeIndex(blocks, plainBlockIdx, caretPosition); // Wherever you want to split
-var left = new PlainBlock(plainBlock.Text[..splitIdx]);
-var right = new PlainBlock(plainBlock.Text[splitIdx..]);
+var leftText = plainBlock.Text[..splitIdx];
+var rightText = plainBlock.Text[splitIdx..];
 
-// Remove the plain block and add the new blocks in its place
-blocks.RemoveAt(plainBlockIdx);
-blocks.InsertRange(plainBlockIdx, [left, ovr, right]);
+var rightBlock = new PlainBlock(rightText);
+
+// Update the plain block and add the new blocks after it
+plainBlock.Text = leftText;
+blocks.InsertRange(plainBlockIdx, [overrideBlock, rightBlock]);
 ```
 
 ### Updating the event's text to use new blocks
 
-When you're done modifying blocks and tags, you will want to update the event's text. To do this, simply call `Event.UpdateText(blocks)` and the event will be updated. Don't forget to commit your changes afterwards!
+When you're done modifying blocks and tags, you will want to update the event's text. To do this, simply call `Event.SetBlocks(blocks)` and the event will be updated. Don't forget to commit your changes afterwards!
 
 ## To Be Continued...
 
