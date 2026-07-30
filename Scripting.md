@@ -2,8 +2,6 @@ You can use scripts and libraries to enhance your Ameko experience. This page wi
 
 Scripts are written in standard C#. There are also [Scriptlets](https://github.com/9vult/Ameko/wiki/Scriptlets), which are much more constrained, but may be suitable for simple automations.
 
-Note: While this page discusses scripting for the Package Manager, a lot of the concepts also apply to the Scripting Playground, which allows for quick-and-dirty automation and testing without a formal script._text
-
 ##  What's in a script?
 
 All scripts are required to have two things: a self-identifying constructor, and a default entry point. Let's begin by looking at the "self-identification" part.
