@@ -22,7 +22,40 @@ And second, there's the entry point:
 function execute(prj) { }
 ```
 
-Ameko will call the `execute` function when your script is invoked, passing in the current Project as a parameter. The `execute` function can return a boolean. Returning `false` will result in a failing ExecutionResult.
+Ameko will call the `execute` function when your script is invoked, passing in the current Project as a parameter. The `execute` function can return a boolean. Returning `false` will result in a failing ExecutionResult. 
+
+> [!NOTE]  
+> The `prj` parameter will be removed in release 1.3.0. Use the `project` global instead.
+
+## What do I have access to?
+
+## What can I access in the Playground?
+
+The following methods and fields are available for you to use:
+
+### Methods
+
+- `log(message)`: Log an Info message
+- `err(message)` Log an Error message
+- `commitOne(event, ChangeType)`: Commit changes to a single event to history
+- `commitMany(event[], ChangeType)`: Commit changes to multiple events to history
+- `selectOne(event)`: Select an event
+- `selectMany(event, event[])`: Select multiple events
+
+### Fields
+
+- `project`: The currently-open Project
+- `workspace`: The currently-selected Workspace, may be null
+- `events`: All events in the current Document
+- `activeEvent`: The currently-active Event
+- `selectedEvents`: All currently-selected events
+- `eventManager`: The current Document's EventManager
+- The [`ChangeType`](https://github.com/AmekoProject/Ameko/blob/master/AssCS/History/ChangeType.cs) enum
+
+## Caveats
+
+- Lists are JavaScript arrays, meaning you use `.filter()` and `.forEach()`, not LINQ methods like `.Where()`
+- Primitives are JavaScript primitives, meaning it's `activeEvent.Text.toUpperCase()`, not `activeEvent.Text.ToUpperCase()`
 
 ## Hello, World!
 
@@ -51,19 +84,14 @@ const scriptInfo = {
 };
 
 function execute(prj) {
-    const activeEvent = prj.WorkingSpace.SelectionManager.ActiveEvent;
-    if (!activeEvent) return false;
+  if (!activeEvent)
+    return false;
 
-    activeEvent.Text = activeEvent.Text.toUpperCase();
+  activeEvent.Text = activeEvent.Text.toUpperCase();
 
-    prj.WorkingSpace.Commit(activeEvent, ChangeType.ModifyEventText);
-    return true;
+  commitOne(activeEvent, ChangeType.ModifyEventText);
+  return true;
 }
 ```
-
-Some things to note:
-
-- Once you leave the realm of Ameko's functions, you use native JavaScript methods. As seen in the example, the event's text is modified using the JavaScript method `string.toUpperCase()` rather than the C# method `string.ToUpper()`. This is an important thing to keep in mind as you write scriptlets.
-- The `CommitType` enum is implicitly exposed to scriptlets, so you are able to directly use them when committing.
 
 That's all for now! Happy scripting!
