@@ -12,6 +12,7 @@ The following methods and fields are available for you to use:
 - `commitMany(event[], ChangeType)`: Commit changes to multiple events to history
 - `selectOne(event)`: Select an event
 - `selectMany(event, event[])`: Select multiple events
+- The [`ChangeType`](https://github.com/AmekoProject/Ameko/blob/master/AssCS/History/ChangeType.cs) enum
 
 ### Fields
 
