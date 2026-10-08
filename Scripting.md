@@ -38,7 +38,6 @@ This Hello World example represents the simplest possible script:
 ```csharp
 // SPDX-License-Identifier: MPL-2.0
 using System.Threading.Tasks;
-using Microsoft.Extensions.Logging;
 using Holo.Scripting;
 using Holo.Scripting.Models;
 
@@ -70,12 +69,11 @@ Flags this script as being licensed under the [Mozilla Public License 2.0](https
 
 ```csharp
 using System.Threading.Tasks;
-using Microsoft.Extensions.Logging;
 using Holo.Scripting;
 using Holo.Scripting.Models;
 ```
 
-These import statements are required for all scripts. The `Tasks` import provides access to asynchronous execution, `Logging` for the logger, and the `Holo.Scripting` imports are for the script data itself.
+These import statements are required for all scripts. The `Tasks` import provides access to asynchronous execution and the `Holo.Scripting` imports are for the script data itself.
 
 ```csharp
 public class HelloWorld : HoloScript
@@ -128,7 +126,6 @@ Now, let's make a calculator that can calculate whatever you want, as long as it
 ```csharp
 // SPDX-License-Identifier: MPL-2.0
 using System.Threading.Tasks;
-using Microsoft.Extensions.Logging;
 using Holo.Scripting;
 using Holo.Scripting.Models;
 
@@ -168,7 +165,7 @@ public class HanksCalculator : HoloScript
                 Logger.LogInformation(5 - 10);
                 break;
             default:
-                Logger.LogError("Unknown method {Name}", methodName);
+                Logger.LogError($"Unknown method {methodName}");
                 break;
         }
         return ExecutionResult.Success;
@@ -200,7 +197,7 @@ switch (methodName)
         Logger.LogInformation(5 - 10);
         break;
     default:
-        Logger.LogError("Unknown method {Name}", methodName);
+        Logger.LogError($"Unknown method {methodName}");
         break;
 }
 ```
@@ -702,6 +699,25 @@ blocks.InsertRange(plainBlockIdx, [overrideBlock, rightBlock]);
 ### Updating the event's text to use new blocks
 
 When you're done modifying blocks and tags, you will want to update the event's text. To do this, simply call `Event.SetBlocks(blocks)` and the event will be updated. Don't forget to commit your changes afterwards!
+
+## Helping the User
+
+You'll probably want to give the user some guidance on how to use your script. You can include a markdown file in your package declaration, and it'll be included in the Scripts tab of Ameko's Help window:
+
+```json
+{
+  "QualifiedName": "9volt.generateChapters",
+  "Url": "https://dc.ameko.moe/scripts/9volt/9volt.generateChapters.cs",
+  "HelpUrl": "https://dc.ameko.moe/scripts/9volt/help/9volt.generateChapters.md"
+}
+```
+
+You can even open the help window to your script's help page (by including a menu option, for example):
+
+```csharp
+var windowService = ScriptServiceLocator.Get<IWindowService>();
+windowService.ShowHelpWindow(_info.QualifiedName);
+```
 
 ## To Be Continued...
 
