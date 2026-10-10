@@ -100,6 +100,9 @@ public override async Task<ExecutionResult> ExecuteAsync(string? methodName, Scr
 
 `ExecuteAsync` is the main entry point for scripts. When the user executes a script, this function is called. It returns an `ExecutionResult`, which we'll take a closer look at later. Here, we're just invoking the `Logger` to print "Hello, World!" to the log and returning success.
 
+> [!NOTE]
+> The Logger is *not* an `ILogger` from `Microsoft.Extensions.Logging`. Rather it is a [`HoloLogger`](https://github.com/AmekoProject/Ameko/blob/master/Holo/Scripting/HoloLogger.cs), a wrapper designed to help facilitate the script log window.
+
 Next, we'll dive into the `methodName` parameter.
 
 ## Doing more than one thing
