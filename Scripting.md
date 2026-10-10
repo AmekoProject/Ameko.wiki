@@ -25,7 +25,7 @@ class PackageInfo
 - **Display Name** is the name users of the script will see in the Package Manager and in the scripts menu.
 - **Qualified Name** is a unique namespaced identifier for the script. The most common format is `authorName.scriptName`, but this is by no means required.
 - **Exports** describes the script's exported methods. We'll take a closer look at this later.
-- **LogDisplay** tells Ameko under which circumstances to display the script log window. By default, it's set to `LogDisplay.OnError`, but there's also options for `Ephemeral` and `Forced`.
+- **LogDisplay** tells Ameko under which circumstances to display the script log window. By default, it's set to `LogDisplay.OnError`, but there's also `LogDisplay.Forced` if you want it to open even on success.
 - **Submenu** lets you define a submenu for the script. By default, scripts are placed in the root menu.
 - **Headless** allows you to avoid having the default entry point in the menu *if* there are exported methods.
 
