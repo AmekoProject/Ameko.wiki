@@ -29,8 +29,6 @@ Ameko will call the `execute` function when your script is invoked, passing in t
 
 ## What do I have access to?
 
-## What can I access in the Playground?
-
 The following methods and fields are available for you to use:
 
 ### Methods
