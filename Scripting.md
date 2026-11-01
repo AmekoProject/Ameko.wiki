@@ -386,9 +386,7 @@ And of course, if we were doing something else, we'd pick the appropriate `Chang
 
 ## Using libraries
 
-Using libraries is relatively straightforward. There's two library sources, and they're imported in similar ways:
-
-### Package Manager Libraries
+Using libraries is relatively straightforward:
 
 Libraries can be imported from the Package Manager using the `//css_include` directive, which takes in the filename of the library you want to import. The directive should be placed before your script's class begins. For example, here we import a library with the qualified name `mario.shapes`. Package Manager libraries are saved to the path `qualifiedName.lib.cs`, so we will specify `mario.shapes.lib.cs`.
 
@@ -401,21 +399,6 @@ public class MyCoolScript : HoloScript
 ```
 
 When publishing scripts that use Package Manager libraries, remember to list your dependencies!
-
-### NuGet Libraries
-
-Another option for library imports is [NuGet](https://www.nuget.org/), C#'s package manager. You can import any library that's on NuGet using the `//css_nuget` directive, just like the `//css_include` directive for Package Manager scripts. Note that `//css_nuget` uses dotnet.exe to download the packages, which I *believe* should be installed by default with the runtime needed to run Ameko in the first place?
-
-In either case, you can also publish libraries to NuGet if it needs to work cross-script for some reason. (PkgMan libraries have per-script instances.)
-
-```csharp
-using Holo;
-
-// Specifying a version is optional
-//css_nuget -ver:2.1.0 OpenAI
-
-public class MyCoolScript : HoloScript
-```
 
 ## GUIs
 
