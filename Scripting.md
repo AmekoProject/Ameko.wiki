@@ -719,6 +719,8 @@ Baz();
 // $ENDIF
 ```
 
+Here, `HOLO_API_VERSION` is guaranteed to be equivalent to the Ameko version.
+
 The syntax requires each statement to be on its own line, and supports `>`, `<`, `>=`, `<=`, `==`, and `!=` operators, as well as `AND`. **There is no support for `OR` or `$ELSEIF`**. Versions must be full major.minor.patch triplets, e.g. `1.2.5`.
 
 If you're wondering how this works, a preprocessor runs on the script before compilation, evaluating the statements and turning them into valid C# compiler directives. For example, given version `1.4.1`, the above example turns into:
